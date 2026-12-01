@@ -32,7 +32,7 @@ catch { playwright = require('/tmp/dg-testdeps/node_modules/playwright'); }
       });
       return route.fulfill({contentType: 'application/json', body: JSON.stringify(u.searchParams.get('batch') ? responses : responses[0])});
     }
-    if (u.hostname === 'www.tz6868.cc') {
+    if (u.hostname === 'www.tz6868.com' || u.hostname === 'www.tz6868.cc') {
       if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers: {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}});
       const data = u.pathname === '/api/v1/login' ? {code: 200, data: {token: 'offline-platform-test-token'}} :
         u.pathname === '/api/v2/game/MTLI/login' ? {code: 200, data: {url: 'https://gsa.ofalive99.net/?token=offline-mt-token&lang=zhtw'}} :

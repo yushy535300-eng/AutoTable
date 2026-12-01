@@ -193,7 +193,7 @@ function assertDgliMobileBody(raw) {
       return route.fulfill({ contentType: "application/json", body: JSON.stringify(url.searchParams.get("batch") ? payloads : payloads[0]) });
     }
 
-    if (url.hostname === "www.tz6868.cc") {
+    if (url.hostname === "www.tz6868.com" || url.hostname === "www.tz6868.cc") {
       if (request.method() === "OPTIONS") {
         return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" } });
       }

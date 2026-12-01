@@ -29,7 +29,7 @@ const trpc = (data) => ({ result: { data: { json: data } } });
         const payloads = names.map((name) => trpc(name.endsWith("resolvePlatform") ? { found: true, platform: "TZ" } : name.endsWith("login") ? { success: true, sessionId: "offline-choice" } : name.endsWith("checkSession") ? { valid: true } : { success: true }));
         return route.fulfill({ contentType: "application/json", body: JSON.stringify(url.searchParams.get("batch") ? payloads : payloads[0]) });
       }
-      if (url.hostname === "www.tz6868.cc") {
+      if (url.hostname === "www.tz6868.com" || url.hostname === "www.tz6868.cc") {
         if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" } });
         return route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ code: 200, data: { token: "offline" } }) });
       }

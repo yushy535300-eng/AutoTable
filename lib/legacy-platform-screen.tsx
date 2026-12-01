@@ -1867,63 +1867,118 @@ const AutoClickOrb = memo(function AutoClickOrb({ onPress, platform = "MT" }: { 
   );
 });
 
+const TZ_API_BASES = [
+  "https://www.tz6868.com",
+  "https://www.tz6868.cc",
+] as const;
+const TZ_ACTIVE_BASE_KEY = "tz_active_api_base_v1";
+let activeTzApiBase: string = TZ_API_BASES[0];
+
+function getActiveTzApiBase(): string {
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      const stored = window.sessionStorage.getItem(TZ_ACTIVE_BASE_KEY);
+      if (stored && (TZ_API_BASES as readonly string[]).includes(stored)) {
+        activeTzApiBase = stored;
+        return stored;
+      }
+    }
+  } catch {}
+  return activeTzApiBase;
+}
+
+function setActiveTzApiBase(base: string) {
+  if (!(TZ_API_BASES as readonly string[]).includes(base)) return;
+  activeTzApiBase = base;
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      window.sessionStorage.setItem(TZ_ACTIVE_BASE_KEY, base);
+    }
+  } catch {}
+}
+
 async function loginToPlatformFromBrowser(
   platform: "TZ" | "OFA",
   username: string,
   password: string,
   deviceId: string,
 ) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
-  const base =
-    platform === "OFA" ? "https://www.ofa1188.net" : "https://www.tz6868.cc";
-  try {
-    const response = await fetch(`${base}/api/v1/login`, {
-      method: "POST",
-      mode: "cors",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json, text/plain, */*",
-      },
-      body: JSON.stringify({ username, password, device_id: deviceId }),
-      signal: controller.signal,
-    });
-    const text = await response.text();
-    let data: any = null;
+  const bases: readonly string[] =
+    platform === "OFA" ? ["https://www.ofa1188.net"] : TZ_API_BASES;
+  let lastError: any = null;
+
+  for (let i = 0; i < bases.length; i++) {
+    const base = bases[i];
+    const hasFallback = i < bases.length - 1;
+    const controller = new AbortController();
+    const timeoutMs = hasFallback ? 8000 : 15000;
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      data = text ? JSON.parse(text) : null;
-    } catch {}
-    const token =
-      data?.data?.token ??
-      data?.token ??
-      data?.data?.access_token ??
-      data?.access_token;
-    if (!response.ok || !token) {
-      const msg = String(
-        data?.message ?? data?.msg ?? data?.error ?? "",
-      ).trim();
-      if (
-        response.status === 401 ||
-        response.status === 422 ||
-        /帳號|密碼|password|account|login/i.test(msg)
-      )
-        throw new Error(msg || "TZ 帳號或密碼不正確");
-      throw new Error(msg || `登入驗證失敗 (${response.status || "NETWORK"})`);
+      const response = await fetch(`${base}/api/v1/login`, {
+        method: "POST",
+        mode: "cors",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json, text/plain, */*",
+        },
+        body: JSON.stringify({ username, password, device_id: deviceId }),
+        signal: controller.signal,
+      });
+      const text = await response.text();
+      let data: any = null;
+      try {
+        data = text ? JSON.parse(text) : null;
+      } catch {}
+      const token =
+        data?.data?.token ??
+        data?.token ??
+        data?.data?.access_token ??
+        data?.access_token;
+      if (!response.ok || !token) {
+        const msg = String(
+          data?.message ?? data?.msg ?? data?.error ?? "",
+        ).trim();
+        if (response.status === 429) {
+          const err: any = new Error(
+            msg || "平台暫時限制登入次數，請稍後再試",
+          );
+          err.noFallback = true;
+          throw err;
+        }
+        if (
+          response.status === 401 ||
+          response.status === 422 ||
+          /帳號|密碼|password|account|login/i.test(msg)
+        ) {
+          const err: any = new Error(msg || "TZ 帳號或密碼不正確");
+          err.noFallback = true;
+          throw err;
+        }
+        throw new Error(msg || `登入驗證失敗 (${response.status || "NETWORK"})`);
+      }
+      if (platform === "TZ") setActiveTzApiBase(base);
+      return String(token);
+    } catch (error: any) {
+      const isRateLimited =
+        error?.rateLimited === true || error?.status === 429;
+      if (error?.noFallback || isRateLimited) throw error;
+      if (error?.name === "AbortError") {
+        lastError = new Error("登入驗證逾時，請稍後再試");
+      } else if (error instanceof TypeError) {
+        lastError = new Error("瀏覽器無法連到登入驗證服務，請確認網路後再試");
+      } else {
+        lastError = error;
+      }
+      if (!hasFallback) throw lastError;
+    } finally {
+      clearTimeout(timeout);
     }
-    return String(token);
-  } catch (error: any) {
-    if (error?.name === "AbortError")
-      throw new Error("登入驗證逾時，請稍後再試");
-    if (error instanceof TypeError)
-      throw new Error("瀏覽器無法連到登入驗證服務，請確認網路後再試");
-    throw error;
-  } finally {
-    clearTimeout(timeout);
   }
+  throw lastError || new Error("瀏覽器無法連到登入驗證服務，請確認網路後再試");
 }
 
 function platformApiBase(platform: "TZ" | "OFA") {
-  return platform === "OFA" ? "https://www.ofa1188.net" : "https://www.tz6868.cc";
+  return platform === "OFA" ? "https://www.ofa1188.net" : getActiveTzApiBase();
 }
 
 function providerDisplayName(
@@ -2575,13 +2630,23 @@ async function transferIntoGameWallet(
 function getTzLoginDeviceId() {
   if (typeof window === "undefined") return "web";
   const key = "mt_tz_device_id";
-  let id = window.localStorage.getItem(key);
-  if (!id) {
-    id = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-      const r = Math.floor(Math.random() * 16);
-      return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
-    });
-    window.localStorage.setItem(key, id);
+  let id: string | null = null;
+  try {
+    id = window.localStorage.getItem(key);
+  } catch {}
+  if (!id || !/^[a-f0-9]{32}$/i.test(id)) {
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      id = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    } else {
+      id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx".replace(/x/g, () =>
+        Math.floor(Math.random() * 16).toString(16),
+      );
+    }
+    try {
+      window.localStorage.setItem(key, id);
+    } catch {}
   }
   return id;
 }
