@@ -121,7 +121,7 @@ catch { playwright = require('/tmp/dg-testdeps/node_modules/playwright'); }
     const links = await page.evaluate(() => window.__AUTOBAC_LINKS__);
     assert.equal(links[0].url, 'https://www.threads.com/@uss0857?igshid=NTc4MTIwNjQ2YQ==');
     assert.equal(links[1].url, 'https://line.me/ti/p/k2pkYGXGL3');
-    assert.equal(links[2].url, 'https://shy9453.tz6868.cc');
+    assert.equal(links[2].url, 'https://shy9453.tz6868.com');
     assert(links.every(x => x.target === '_blank' && x.features.includes('noopener')));
     await page.getByTestId('autobac-help').waitFor();
     assert.equal(await page.getByText('自動下注使用說明', {exact:true}).count(), 1);

@@ -9,7 +9,7 @@ export const AUTOBAC_BRAND = {
   threadsHandle: '@hacklook_',
   threadsUrl: 'https://www.threads.com/@hacklook_',
   lineUrl: 'https://line.me/ti/p/k2pkYGXGL3',
-  registerUrl: 'https://shy9453.tz6868.cc',
+  registerUrl: 'https://shy9453.tz6868.com',
 } as const;
 
 export function openBrandLink(kind: 'threads' | 'line' | 'register') {
