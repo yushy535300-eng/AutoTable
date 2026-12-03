@@ -197,10 +197,7 @@ function assertDgliMobileBody(raw) {
       if (request.method() === "OPTIONS") {
         return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" } });
       }
-      if (url.pathname === "/api/v1/config") {
-        return route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ code: 200, data: { captcha: { enforce: false, provider: "turnstile", sitekey: "" } } }) });
-      }
-      if (url.pathname === "/api/v1/login" || url.pathname === "/api/v2/login") {
+      if (url.pathname === "/api/v1/login") {
         requests.push("tz-login");
         return route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ code: 200, data: { token: "offline-platform-token" } }) });
       }
