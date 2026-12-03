@@ -31,6 +31,7 @@ const trpc = (data) => ({ result: { data: { json: data } } });
       }
       if (url.hostname === "www.tz6868.com" || url.hostname === "www.tz6868.cc") {
         if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "POST, OPTIONS" } });
+        if (url.pathname === "/api/v1/config") return route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ code: 200, data: { captcha: { enforce: false } } }) });
         return route.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify({ code: 200, data: { token: "offline" } }) });
       }
       if (url.origin !== APP) return route.abort("blockedbyclient");
