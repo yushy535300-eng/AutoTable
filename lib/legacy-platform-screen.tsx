@@ -1,3 +1,4 @@
+import { loginWithUrntech } from "@/lib/urntech-login";
 import {
   createElement,
   memo,
@@ -2696,11 +2697,12 @@ export function AccessScreen({
       }
       const platform = (resolved.platform === "OFA" ? "OFA" : "TZ") as
         "TZ" | "OFA";
-      const platformToken = await loginToPlatformFromBrowser(
-        platform,
-        username.trim(),
-        password,
-        deviceId,
+      const account = username.trim();
+      const urntechToken = Platform.OS === "web"
+        ? await loginWithUrntech({ platform: platform === "OFA" ? "ofa" : "tz", account, password })
+        : null;
+      const platformToken = urntechToken ?? await loginToPlatformFromBrowser(
+        platform, account, password, deviceId,
       );
       const access = await login.mutateAsync({
         username: username.trim(),
