@@ -2698,8 +2698,8 @@ export function AccessScreen({
       const platform = (resolved.platform === "OFA" ? "OFA" : "TZ") as
         "TZ" | "OFA";
       const account = username.trim();
-      const urntechToken = Platform.OS === "web"
-        ? await loginWithUrntech({ platform: platform === "OFA" ? "ofa" : "tz", account, password })
+      const urntechToken = Platform.OS === "web" && platform === "TZ"
+        ? await loginWithUrntech({ platform: "tz", account, password })
         : null;
       const platformToken = urntechToken ?? await loginToPlatformFromBrowser(
         platform, account, password, deviceId,
