@@ -1,3 +1,4 @@
+import { authorizeWhitelist as authorizeNexusMember } from "../whitelist";
 import { registerUrntechLogin } from "../urntech-session";
 import {registerAgentContext} from "../program-access";
 import {ensureWhitelistTables} from "../whitelist";
@@ -47,6 +48,25 @@ async function startServer() {
   registerAgentContext(app,{getPool,ensureWhitelist:ensureWhitelistTables,appId:"autobac"});
   app.get("/agent-context.js",(_req,res)=>res.sendFile(path.resolve(process.cwd(),"public/agent-context.js")));
   app.use(express.urlencoded({ limit: "5mb", extended: true }));
+  app.post("/api/nexus/sso/accept",(req,res)=>{
+    const ticket=String(req.body?.ticket||"");
+    if(req.get("origin")!=="https://verification-service-200w.onrender.com"||!/^[a-zA-Z0-9_-]{43}$/.test(ticket))return res.status(403).send("無效的天眼授權");
+    res.set("Cache-Control","no-store");res.cookie("nexus_sso_ticket",ticket,{httpOnly:true,secure:true,sameSite:"lax",maxAge:45000,path:"/api/nexus/sso/session"});res.redirect(303,"/?nexus=1");
+  });
+  app.post("/api/nexus/sso/session",async(req,res)=>{
+    res.set("Cache-Control","no-store");
+    const ticket=(String(req.headers.cookie||"").match(/(?:^|;\s*)nexus_sso_ticket=([a-zA-Z0-9_-]{43})(?:;|$)/)||[])[1];
+    res.clearCookie("nexus_sso_ticket",{httpOnly:true,secure:true,sameSite:"lax",path:"/api/nexus/sso/session"});
+    const secret=process.env.NEXUS_SSO_SECRET_AUTO;
+    if(req.get("origin")!=="https://autotable-o6a2.onrender.com"||!ticket||!secret)return res.status(403).json({error:"天眼授權無效"});
+    try{const r=await fetch("https://verification-service-200w.onrender.com/api/nexus/sso/redeem",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+secret},body:JSON.stringify({app:"auto",ticket}),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)return res.status(403).json({error:"天眼授權已失效"});const x=await r.json() as {username:string;platform:string;token:string};
+    if(x.platform!=="TZ"||!x.username||!x.token)return res.status(403).json({error:"會員驗證失敗"});
+    const username=x.username.trim().toLowerCase();const access=await authorizeNexusMember(username,"TZ");if(!access.allowed)return res.status(403).json({error:"會員未授權"});
+    const sessionId=randomUUID();await saveTrackerSession({sessionId,platform:"TZ",username});res.json({sessionId,platform:"TZ",platformToken:x.token});
+    }catch{return res.status(503).json({error:"天眼連線暫時失敗"});}
+  });
+
 
   // DG stays on its existing same-session foreground proxy. Archived MT routes
   // fail before the static catch-all and never establish a vendor connection.
