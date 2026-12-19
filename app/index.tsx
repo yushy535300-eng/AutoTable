@@ -20,10 +20,11 @@ type Departure = 'choose' | 'logout' | 'retry';
 /** Only the explicitly selected game is authorized and mounted; no old-dashboard effects. */
 export default function AutoBacScreen() {
   const [auth, setAuth] = useState<Auth | null>(null);
+  const [nexusPending,setNexusPending]=useState(()=>Platform.OS==="web"&&typeof window!=="undefined"&&new URLSearchParams(window.location.search).get("nexus")==="1");
   useEffect(()=>{
     if(Platform.OS!=="web"||new URLSearchParams(window.location.search).get("nexus")!=="1")return;
     window.history.replaceState(null,"",window.location.pathname);
-    fetch("/api/nexus/sso/session",{method:"POST",credentials:"same-origin",cache:"no-store"}).then(async r=>{const x=await r.json();if(!r.ok||!x.sessionId||!x.platformToken)throw Error(x.error||"天眼授權失效");setAuth({sessionId:x.sessionId,token:x.platformToken,platform:"TZ"});}).catch(e=>setNotice(String(e.message||e)));
+    fetch("/api/nexus/sso/session",{method:"POST",credentials:"same-origin",cache:"no-store"}).then(async r=>{const x=await r.json();if(!r.ok||!x.sessionId||!x.platformToken)throw Error(x.error||"天眼授權失效");setAuth({sessionId:x.sessionId,token:x.platformToken,platform:"TZ"});setNexusPending(false);}).catch(()=>window.location.replace("https://verification-service-200w.onrender.com/nexus/?entry=failed"));
   },[]);
 
   const [selected, setSelected] = useState<GamePlatform | null>(null);
@@ -192,6 +193,8 @@ export default function AutoBacScreen() {
     resetForeground();
   }
 
+
+  if(nexusPending && !auth)return <View style={{flex:1,backgroundColor:"#101820",alignItems:"center",justifyContent:"center"}}><Text style={{color:"#f3d696"}}>正在進入DG 百家…</Text></View>;
   if (!auth) return <AccessScreen notice={notice} onAuthenticated={(sessionId, token, platform) => {
     setAuthInvalid(false); setNotice(''); setError(''); setSelected(null); launchCache.current.clear(); setAuth({ sessionId, token, platform });
   }} />;
