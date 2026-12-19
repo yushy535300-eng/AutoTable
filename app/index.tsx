@@ -20,6 +20,12 @@ type Departure = 'choose' | 'logout' | 'retry';
 /** Only the explicitly selected game is authorized and mounted; no old-dashboard effects. */
 export default function AutoBacScreen() {
   const [auth, setAuth] = useState<Auth | null>(null);
+  useEffect(()=>{
+    if(Platform.OS!=="web"||new URLSearchParams(window.location.search).get("nexus")!=="1")return;
+    window.history.replaceState(null,"",window.location.pathname);
+    fetch("/api/nexus/sso/session",{method:"POST",credentials:"same-origin",cache:"no-store"}).then(async r=>{const x=await r.json();if(!r.ok||!x.sessionId||!x.platformToken)throw Error(x.error||"天眼授權失效");setAuth({sessionId:x.sessionId,token:x.platformToken,platform:"TZ"});}).catch(e=>setNotice(String(e.message||e)));
+  },[]);
+
   const [selected, setSelected] = useState<GamePlatform | null>(null);
   const [gameDevice, setGameDevice] = useState<GameDevice>('Desktop');
   const [gameUrl, setGameUrl] = useState('');
