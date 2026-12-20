@@ -30,10 +30,15 @@ export function installDgFramePanel(frame: DgFrame, mode: DgInstallMode = 'deskt
     if (win.__DG_SINGLEPAGE__) return 'installed';
     if (!win.Laya?.stage?.getChildAt) return 'waiting';
     if (mode === 'mobile') {
-      // PC-compatible or the exact evidenced V3.2.9 mobile native builder only.
+      // Mounting the panel is separate from enabling native submission.  A
+      // mobile stage may still be loading its MultiLobby/cards; show the
+      // stopped/waiting panel now, while the console's card scan remains empty.
+      // PC-compatible or the exact evidenced V3.2.9 mobile native builder is
+      // still required before any native submission can be selected.
       const probe = inspectDgMobileNativeSurface(win);
-      if (probe.readiness === 'waiting-stage' || probe.readiness === 'waiting-multi-table') return 'waiting';
-      if (probe.readiness !== 'compatible') return 'blocked';
+      if (probe.readiness === 'unverified-packet-builder') return 'blocked';
+      // waiting-stage/waiting-multi-table and compatible all continue to the
+      // injection below. No verified card means the console cannot send.
     }
   } catch {
     return 'cross-origin';

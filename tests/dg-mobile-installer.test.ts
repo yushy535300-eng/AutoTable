@@ -37,11 +37,15 @@ describe("DG Mobile native installer", () => {
     };
     const frame: any = {
       contentWindow: { innerWidth: 390, innerHeight: 844, Laya: { stage: stage(controller) } },
-      contentDocument: { location: { origin: "https://app.example" } },
+      contentDocument: {
+        location: { origin: "https://app.example" },
+        createElement: () => ({ remove() {} }),
+        documentElement: { appendChild() { frame.contentWindow.__DG_SINGLEPAGE__ = {}; } },
+      },
     };
     expect(ensureDgMultiHall(frame, "mobile")).toBe("waiting");
     expect(click).not.toHaveBeenCalled();
-    expect(installDgFramePanel(frame, "mobile")).toBe("waiting");
+    expect(installDgFramePanel(frame, "mobile")).toBe("installed");
   });
 
   it("keeps the default desktop path independent of the new Mobile builder gate", () => {

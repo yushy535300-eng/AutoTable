@@ -124,12 +124,12 @@ export default function AutoBacScreen() {
       if (authInvalid) { stopDgFramePanel(frame); preserveDgFrameLedger(frame); return; }
       if (captureRunning) { stopDgFramePanel(frame); return; }
       bindDgRiskRecorder(frame, riskRecorder); bindDgSettingsRecorder(frame, settingsRecorder); bindDgUsageRecorder(frame, usageRecorder);
-      // The compatible panel can display stopped/waiting state before MultiLobby
-      // finishes loading. Do not make its visibility depend on a hall click.
-      if (mode === 'desktop') {
-        const panel = dgFramePanelStatus(frame);
-        if (panel.installed || installDgFramePanel(frame, mode) === 'installed') setInstalled(true);
-      }
+      // Panel visibility is independent from MultiLobby readiness.  On mobile
+      // the native stage/cards may still be loading; installDgFramePanel may
+      // mount a stopped/waiting panel, but it never enables an unverified
+      // native builder or sends without a verified card.
+      const panel = dgFramePanelStatus(frame);
+      if (panel.installed || installDgFramePanel(frame, mode) === 'installed') setInstalled(true);
       const hall = ensureDgMultiHall(frame, mode);
       if (hall !== 'ready' && hall !== 'finished') {
         setMessage(hall === 'requested' ? '正在自動切到 DG 多桌廳…' : mode === 'mobile' ? '等待 DG 手機原生多桌與已核對builder就緒，尚未送單…' : '等待 DG 原生多桌入口…');
@@ -195,6 +195,7 @@ export default function AutoBacScreen() {
   }
 
 
+  if(nexusPending && !auth)return <View style={{flex:1,backgroundColor:"#101820",alignItems:"center",justifyContent:"center"}}><Text style={{color:"#f3d696"}}>正在進入DG 百家…</Text></View>;
   useEffect(()=>{
     if(Platform.OS!=='web'||!auth||auth.sessionId!==nexusSessionId||authInvalid)return;
     const a=document.createElement('a');a.href='https://verification-service-200w.onrender.com/nexus/';a.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 62px);right:10px;z-index:9999;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#fffaf0;color:#795b30;border:1px solid #d4b77d;border-radius:9px;font:600 12px system-ui;text-decoration:none';
@@ -202,7 +203,6 @@ export default function AutoBacScreen() {
     a.onclick=(e)=>{e.preventDefault();stopAndPreserve();if(gameUrl&&selected==='DG'&&dgFrameHasPending(frameRef.current)){setError('仍有待結算／未核對注單，請先核對後再返回天眼。');return;}captureRef.current?.stop();window.location.assign(a.href);};
     document.body.append(a);return ()=>a.remove();
   },[auth,nexusSessionId,authInvalid,selected,gameUrl]);
-  if(nexusPending && !auth)return <View style={{flex:1,backgroundColor:"#101820",alignItems:"center",justifyContent:"center"}}><Text style={{color:"#f3d696"}}>正在進入DG 百家…</Text></View>;
   if (!auth) return <AccessScreen notice={notice} onAuthenticated={(sessionId, token, platform) => {
     setAuthInvalid(false); setNotice(''); setError(''); setSelected(null); launchCache.current.clear(); setAuth({ sessionId, token, platform });
   }} />;
