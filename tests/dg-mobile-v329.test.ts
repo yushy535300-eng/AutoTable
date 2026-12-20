@@ -81,13 +81,12 @@ describe('DG actual mobile V3.2.9 integration',()=>{
       expect(dgFrameInstallMode(setup.frame,'desktop')).toBe('mobile');
     }finally{vi.unstubAllGlobals();}
   });
-  it('does not navigate an active single game, recording session, unknown version, disabled or ambiguous menu',()=>{
+  it('does not navigate an active single game, recording session, disabled or ambiguous menu; generic bundle still navigates uniquely',()=>{
     vi.stubGlobal('window',{location:{origin:'https://offline.test'}});
     try{
       for(const mutation of [
         (s:any)=>s.lobby.viewName='Game',
         (s:any)=>s.W.__DG_MANUAL_CAPTURE_ACTIVE__=true,
-        (s:any)=>s.doc.scripts[0].src='https://offline.test/ddnewwap/V9/js/bundle.js',
         (s:any)=>s.button.mouseEnabled=false,
         (s:any)=>s.menu.gameArray.push({...s.button,event:vi.fn()}),
         (s:any)=>s.button.parent={},
@@ -95,6 +94,10 @@ describe('DG actual mobile V3.2.9 integration',()=>{
         const setup=navigation();mutation(setup);
         expect(ensureDgMultiHall(setup.frame,'mobile')).toBe('waiting');expect(setup.button.event).not.toHaveBeenCalled();
       }
+      const generic=navigation();
+      generic.doc.scripts[0].src='https://offline.test/assets/bundle.js';
+      expect(ensureDgMultiHall(generic.frame,'mobile')).toBe('requested');
+      expect(generic.button.event).toHaveBeenCalledWith('click');
     }finally{vi.unstubAllGlobals();}
   });
 });

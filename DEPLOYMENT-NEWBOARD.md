@@ -9,7 +9,7 @@
 
 ## 手機多桌行為
 
-1. 在已核對的 DG Mobile V3.2.9 入口，程式只會在找到唯一且可互動的原生 `Mulit` 多桌入口時自動觸發原生 CLICK。
+1. 不再要求 script 必須是固定的 `/ddnewwap/V3.2.9/js/bundle.js` 路徑；即使現場載入一般 `bundle.js`，只要原生場景呈現正確的 Lobby 結構，程式找到唯一且可互動的 `Mulit` 多桌入口，就會像電腦版一樣自動觸發原生 CLICK。
 2. 進入多桌後若有首次使用介紹，只會比對安全的確認／教學文字清單；只有唯一可見、可互動候選才會按下。多個候選時不猜、不點，面板保持停止／待核對狀態。
 3. 未核對的原生 packet builder 仍不送單；面板可先顯示，但不代表下注成功。
 4. 自動轉桌、手機面板、每桌牌路／策略與停止／待結算保護均保留。
@@ -17,7 +17,7 @@
 ## 驗證
 
 - DG Mobile installer／intro：8 passed
-- DG Mobile V3.2.9／自動轉多桌：10 passed
+- DG Mobile／自動轉多桌（含一般 bundle.js）：10 passed
 - 相關回歸合計：18 passed
 - 完整 Vitest：351 passed；2 個既有 risk/settings database mock 測試失敗，非本次手機多桌修改造成。
 - `pnpm build:dg`：成功

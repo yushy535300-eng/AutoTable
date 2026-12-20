@@ -75,10 +75,11 @@ export function ensureDgMultiHall(frame: DgFrame | null, mode: DgMultiHallMode =
       if(Date.now()-(navigation.requestedAt||0)>25000){navigation.failed=true;return 'unavailable';}
       return 'requested';
     }
-    // Exact public mobile V3.2.9 source from the user's actual loaded scripts.
-    // Never substitute PC gameLeftMan or a Multi-card enterGame control.
-    const scripts=Array.from(doc.scripts||[]) as HTMLScriptElement[];
-    if(!scripts.some(script=>{try{return new URL(script.src,doc.location.href).pathname==='/ddnewwap/V3.2.9/js/bundle.js';}catch{return false;}}))return 'waiting';
+    // The live mobile page may expose a generic bundle.js instead of the
+    // public V3.2.9 path. Navigation is safe to perform without that URL
+    // fingerprint because it still requires the exact native Lobby model,
+    // the matching menu/cache parent, and one unique interactive Mulit node.
+    // The separate native packet-builder gate above still blocks betting.
     const nodes=readDgSceneNodes(stage);
     if(nodes.some(node=>dgSceneNodeVisible(node)&&(node.viewName==='Game'||node.currentView?.viewName==='Game')))return 'waiting';
     const lobby=nodes.find(node=>node.viewName==='Lobby'&&node.playerInfo&&dgSceneNodeVisible(node));
