@@ -18,6 +18,34 @@ function interactive(node: any): boolean {
   return true;
 }
 
+function exactLabel(value: unknown): string {
+  return String(value ?? '').replace(/[\s\u00a0]+/g, '');
+}
+
+const MOBILE_INTRO_LABELS = new Set([
+  '知道了', '我知道了', '知道', '我知道', '了解', '明白了', '好的', '好',
+  '開始使用', '繼續', '下一步', '完成', '略過', '跳過', '略過教學', '跳過教學',
+  '關閉', '關閉提示', 'Gotit', 'OK', 'Ok', '確定',
+]);
+
+/** Dismiss only a uniquely identified native first-use acknowledgement. */
+export function dismissDgMobileIntro(stage: any, win: any): boolean {
+  const nodes = readDgSceneNodes(stage);
+  const candidates = nodes.filter(node => {
+    if (!dgSceneNodeVisible(node) || !interactive(node)) return false;
+    return [node.text, node.label, node.buttonName, node.name]
+      .some(value => MOBILE_INTRO_LABELS.has(exactLabel(value)));
+  });
+  // Never guess when multiple acknowledgement-like controls are visible.
+  if (candidates.length !== 1) return false;
+  try {
+    candidates[0].event(win?.Laya?.Event?.CLICK || 'click');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Verified desktop bundle path: left.classicBtnArr MultiLobby / hotBtnArr MultiGames -> CLICK -> changeLobby -> native request. */
 export function ensureDgMultiHall(frame: DgFrame | null, mode: DgMultiHallMode = 'desktop'): DgMultiHallResult {
   let win: any, doc: Document | null;
@@ -31,6 +59,10 @@ export function ensureDgMultiHall(frame: DgFrame | null, mode: DgMultiHallMode =
   const stage = win?.Laya?.stage;
   if (!stage?.getChildAt) return 'waiting';
   if(win.__DG_MANUAL_CAPTURE_ACTIVE__)return 'waiting';
+  // Manual entry into Mobile MultiLobby can leave a first-use overlay above
+  // the tables. Remove only a uniquely matched safe acknowledgement label;
+  // the next polling tick performs the normal readiness checks.
+  if (mode === 'mobile' && dismissDgMobileIntro(stage, win)) return 'waiting';
   let navigation = states.get(doc);
   if (!navigation) { navigation = { started: Date.now(), requested: false }; states.set(doc, navigation); }
   if (mode === 'mobile') {

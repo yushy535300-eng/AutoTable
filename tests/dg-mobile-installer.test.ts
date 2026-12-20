@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ensureDgMultiHall } from "../lib/dg-auto-multihall";
+import { dismissDgMobileIntro, ensureDgMultiHall } from "../lib/dg-auto-multihall";
 import { dgFrameMobileProbe, exportDgFrameMobilePublicSources, installDgFramePanel } from "../lib/dg-frame-installer";
 
 const encrypt = (value: string) => value;
@@ -28,6 +28,25 @@ function compatibleCard() {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("DG Mobile native installer", () => {
+  it("dismisses one visible native onboarding acknowledgement after manual MultiLobby entry", () => {
+    const click = vi.fn();
+    const intro = { text: "我知道了", visible: true, mouseEnabled: true, event: click };
+    const win: any = { Laya: { stage: stage(intro), Event: { CLICK: "native-click" } } };
+    expect(dismissDgMobileIntro(win.Laya.stage, win)).toBe(true);
+    expect(click).toHaveBeenCalledWith("native-click");
+  });
+
+  it("does not guess when multiple onboarding acknowledgements are visible", () => {
+    const first = vi.fn(), second = vi.fn();
+    const win: any = { Laya: { stage: stage(
+      { text: "知道了", visible: true, mouseEnabled: true, event: first },
+      { text: "下一步", visible: true, mouseEnabled: true, event: second },
+    ) } };
+    expect(dismissDgMobileIntro(win.Laya.stage, win)).toBe(false);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).not.toHaveBeenCalled();
+  });
+
   it("waits instead of clicking the desktop MultiLobby navigation on unverified Mobile scenes", () => {
     vi.stubGlobal("window", { location: { origin: "https://app.example" } });
     const click = vi.fn();
