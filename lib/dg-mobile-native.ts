@@ -32,14 +32,15 @@ export function dgBuilderSourceFingerprint(fn: unknown): string {
   return `${source.length}:${(hash >>> 0).toString(16)}`;
 }
 
-/** Exact public mobile V3.2.9 ei/Ki methods from the user's actual loaded bundle.
+/** Exact mobile builders observed from the user's loaded bundles.
  * Source URL: https://new-dd-cn.dingdangmail.com/ddnewwap/V3.2.9/js/bundle.js
  * Bundle SHA256: ae44c1caa7bc1d3af11c9bcaafe86487648b9de361c29d0e196e017c56df8f32
- * Unknown versions remain blocked. Signing/encryption is performed only by the live native method.
+ * V3.3.1 observed runtime fingerprint: 1428:836a3d3d.
+ * Other unknown versions remain blocked. Signing/encryption is performed only by the live native method.
  */
 export function hasDgVerifiedMobilePacketBuilder(card: unknown): boolean {
   if (!isDgMultiLobbyCard(card) || getDgBetControls(card)?.profile !== 'mobile-v329') return false;
-  return ['1517:2faa00b2', '1443:b3416a14'].includes(dgBuilderSourceFingerprint(card.confirmBet));
+  return ['1517:2faa00b2', '1443:b3416a14', '1428:836a3d3d'].includes(dgBuilderSourceFingerprint(card.confirmBet));
 }
 
 export function hasDgVerifiedDirectPacketBuilder(card: unknown): boolean {

@@ -16666,7 +16666,7 @@ ${DG_MOBILE_LAYOUT_CSS}
   }
   function hasDgVerifiedMobilePacketBuilder(card) {
     if (!isDgMultiLobbyCard(card) || getDgBetControls(card)?.profile !== "mobile-v329") return false;
-    return ["1517:2faa00b2", "1443:b3416a14"].includes(dgBuilderSourceFingerprint(card.confirmBet));
+    return ["1517:2faa00b2", "1443:b3416a14", "1428:836a3d3d"].includes(dgBuilderSourceFingerprint(card.confirmBet));
   }
   function hasDgVerifiedDirectPacketBuilder(card) {
     if (!isDgMultiLobbyCard(card)) return false;
