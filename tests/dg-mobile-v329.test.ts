@@ -44,7 +44,7 @@ describe('DG actual mobile V3.2.9 integration',()=>{
   it('reads eight actual-shaped mobile cards without clicking or sending',()=>{
     const cards=Array.from({length:8},()=>card());
     const W={innerWidth:440,innerHeight:759,Laya:{stage:{numChildren:8,getChildAt:(i:number)=>cards[i]}}};
-    expect(inspectDgMobileNativeSurface(W)).toEqual({readiness:'compatible',portrait:true,cardCount:8,rejectedCardCount:0});
+    expect(inspectDgMobileNativeSurface(W)).toMatchObject({readiness:'compatible',portrait:true,cardCount:8,rejectedCardCount:0});
     expect(describeDgScene(cards).candidates.every(candidate=>!candidate.missing.length&&candidate.betFlag)).toBe(true);
     for(const value of cards){expect(value.playerInfo.socketMan.sendData).not.toHaveBeenCalled();expect(value.betBtnMan.confirmBtn.event).not.toHaveBeenCalled();}
   });

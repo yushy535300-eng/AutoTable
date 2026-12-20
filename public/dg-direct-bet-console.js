@@ -16687,11 +16687,12 @@ ${DG_MOBILE_LAYOUT_CSS}
     const win = W, width = Number(win?.innerWidth), height = Number(win?.innerHeight);
     const portrait = Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > width;
     const stage = win?.Laya?.stage;
-    if (!isRecord(stage) || typeof safeProperty(stage, "getChildAt") !== "function") return { readiness: "waiting-stage", portrait, cardCount: 0, rejectedCardCount: 0 };
+    if (!isRecord(stage) || typeof safeProperty(stage, "getChildAt") !== "function") return { readiness: "waiting-stage", portrait, cardCount: 0, rejectedCardCount: 0, builderFingerprints: [] };
     const cards = readDgSceneNodes(stage).filter((node) => isDgMultiLobbyCard(node) && dgSceneNodeVisible(node));
-    if (!cards.length) return { readiness: "waiting-multi-table", portrait, cardCount: 0, rejectedCardCount: 0 };
+    if (!cards.length) return { readiness: "waiting-multi-table", portrait, cardCount: 0, rejectedCardCount: 0, builderFingerprints: [] };
     const rejectedCardCount = cards.filter((card) => !hasDgVerifiedDirectPacketBuilder(card)).length;
-    return { readiness: rejectedCardCount ? "unverified-packet-builder" : "compatible", portrait, cardCount: cards.length, rejectedCardCount };
+    const builderFingerprints = [...new Set(cards.map((card) => dgBuilderSourceFingerprint(card.confirmBet)).filter(Boolean))].sort();
+    return { readiness: rejectedCardCount ? "unverified-packet-builder" : "compatible", portrait, cardCount: cards.length, rejectedCardCount, builderFingerprints };
   }
 
   // lib/dg-mobile-public-source.ts

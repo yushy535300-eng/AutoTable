@@ -34,7 +34,8 @@ describe("DG mobile native evidence gate", () => {
     const known = card();
     expect(hasDgVerifiedDirectPacketBuilder(known)).toBe(true);
     expect(inspectDgMobileNativeSurface({ innerWidth: 390, innerHeight: 844, Laya: { stage: stage(known) } }))
-      .toEqual({ readiness: "compatible", portrait: true, cardCount: 1, rejectedCardCount: 0 });
+      .toMatchObject({ readiness: "compatible", portrait: true, cardCount: 1, rejectedCardCount: 0 });
+    expect(inspectDgMobileNativeSurface({ innerWidth: 390, innerHeight: 844, Laya: { stage: stage(known) } }).builderFingerprints).toHaveLength(1);
   });
 
   it("fails closed for a visual lookalike or a builder without the original source markers", () => {
@@ -42,7 +43,7 @@ describe("DG mobile native evidence gate", () => {
     const unverified = card(function () { sent(); });
     expect(hasDgVerifiedDirectPacketBuilder(unverified)).toBe(false);
     expect(inspectDgMobileNativeSurface({ innerWidth: 390, innerHeight: 844, Laya: { stage: stage(unverified) } }))
-      .toEqual({ readiness: "unverified-packet-builder", portrait: true, cardCount: 1, rejectedCardCount: 1 });
+      .toMatchObject({ readiness: "unverified-packet-builder", portrait: true, cardCount: 1, rejectedCardCount: 1 });
     expect(sent).not.toHaveBeenCalled();
     expect(inspectDgMobileNativeSurface({ innerWidth: 390, innerHeight: 844, Laya: { stage: stage({ tableId: "RB01" }) } }).readiness)
       .toBe("waiting-multi-table");
@@ -50,7 +51,7 @@ describe("DG mobile native evidence gate", () => {
 
   it("waits when a Laya stage has not been loaded", () => {
     expect(inspectDgMobileNativeSurface({ innerWidth: 390, innerHeight: 844 })).toEqual({
-      readiness: "waiting-stage", portrait: true, cardCount: 0, rejectedCardCount: 0,
+      readiness: "waiting-stage", portrait: true, cardCount: 0, rejectedCardCount: 0, builderFingerprints: [],
     });
   });
 });
