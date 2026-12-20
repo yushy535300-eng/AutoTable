@@ -1,3 +1,4 @@
+import { dgEbDisplayName } from "./dg-eb-catalog";
 import {createDgRiskInputDrafts,martingaleStopLossError} from './dg-risk-inputs';
 import { DG_SETTINGS_EVENT, DG_SETTINGS_SYNC_EVENT, DG_SETTINGS_VERSION, type DgSettingsSnapshot } from '../shared/dg-settings-snapshot';
 import { DG_RISK_STATEMENT } from '../shared/dg-risk-statement';
@@ -571,7 +572,7 @@ declare global {interface Window {Laya:any;__DG_SINGLEPAGE__?:any;__DG_LEDGER_ST
       const button=document.createElement('button'),id=String(c.tableId);button.className='room'+(selected.has(id)?' active':'');
       button.setAttribute('aria-pressed',String(selected.has(id)));button.disabled=!settingsEditable();
       const title=document.createElement('span');title.className='room-title';
-      const name=document.createElement('strong');name.textContent=c.gameInfo.tableName||id;
+      const name=document.createElement('strong');name.textContent=dgEbDisplayName(c.tableId,c.gameInfo.tableName);
       const check=document.createElement('span');check.className='room-check';check.textContent='✓';check.setAttribute('aria-hidden','true');title.append(name,check);
       const detail=document.createElement('span');detail.className='room-detail';detail.textContent=selected.has(id)?'已選擇 · 獨立計算方向':'點選加入下注範圍';button.append(title,detail);
       button.onclick=()=>{
@@ -713,7 +714,7 @@ declare global {interface Window {Laya:any;__DG_SINGLEPAGE__?:any;__DG_LEDGER_ST
     q('parallel-count').disabled=q('count').disabled=q('scan').disabled=!settingsEditable();
     q('parallel-summary').textContent=`已選 ${selected.size} 桌 · 自動待核 ${pending.length}${manualPending.length?` · 人工待核 ${manualPending.length}`:''}`;
     const rec=focus?strategyFor(focus,previewProvider):null;
-    let focusTableText=focus?(focus.gameInfo.tableName||String(focus.tableId)):'尋找可下注桌';
+    let focusTableText=focus?dgEbDisplayName(focus.tableId,focus.gameInfo.tableName):'尋找可下注桌';
     let focusPhaseText=currentBet?(currentBet.state==='accepted'?'等待結算':currentBet.state==='uncertain'?'回覆未確定':'等待接受'):focus&&ready(focus)?'可下注':'準備中';
     const focusId=focus?String(focus.tableId):'';
     const shownLevel=currentBet?.level??amountLevel(focusId,previewScope);
@@ -799,7 +800,7 @@ declare global {interface Window {Laya:any;__DG_SINGLEPAGE__?:any;__DG_LEDGER_ST
       const row=document.createElement('div');row.className='table-row';
       const badge=document.createElement('span');badge.className='table-badge';badge.textContent=shownSide??'—';
       const info=document.createElement('div');info.className='table-info';
-      const title=document.createElement('strong');title.textContent=c.gameInfo.tableName||String(c.tableId);
+      const title=document.createElement('strong');title.textContent=dgEbDisplayName(c.tableId,c.gameInfo.tableName);
       const meta=document.createElement('small');meta.textContent=`靴 ${pokerTracker.identity(c)?.shoe??'—'} · 局 ${c.gameInfo.playId??'—'} · ${getPatternInfo(results).label}`;
       info.append(title,meta);
       const amount=document.createElement('div');amount.className='table-rec';amount.textContent=money(ownPending?.amount??stakeAmount(String(c.tableId),previewBase,previewScope));
@@ -808,7 +809,7 @@ declare global {interface Window {Laya:any;__DG_SINGLEPAGE__?:any;__DG_LEDGER_ST
       detail.style.maxWidth='120px';detail.style.whiteSpace='normal';detail.title=limitCheck.reason;amount.append(detail);
       row.append(badge,info,amount);q('tables').append(row);
       const chip=document.createElement('button');chip.className='table-chip'+(focus===c?' selected':'');
-      const chipTitle=document.createElement('strong');chipTitle.textContent=`${c.gameInfo.tableName||c.tableId} · ${shownSide??'—'} ${money(ownPending?.amount??stakeAmount(String(c.tableId),previewBase,previewScope))}`;
+      const chipTitle=document.createElement('strong');chipTitle.textContent=`${dgEbDisplayName(c.tableId,c.gameInfo.tableName)} · ${shownSide??'—'} ${money(ownPending?.amount??stakeAmount(String(c.tableId),previewBase,previewScope))}`;
       const roundState=currentRoundState(c);
       const chipStatus=document.createElement('small');chipStatus.textContent=roundState.label;chipStatus.title=roundState.label;chipStatus.classList.toggle('green',roundState.ok);
       chipTitle.title=ownPending?`原單 ${ownPending.side} ${money(ownPending.amount)}，${ownPending.staking==='flat'?'平注':`第${ownPending.level+1}階`}`:`下一注預覽：基本 ${money(previewBase)}，${stakingMode()==='flat'?'平注':`第${amountLevel(String(c.tableId),previewScope)+1}階`}`;

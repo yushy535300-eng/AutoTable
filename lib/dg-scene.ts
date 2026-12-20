@@ -1,3 +1,4 @@
+import { dgEbDisplayName } from "./dg-eb-catalog";
 /** Read-only breadth-first traversal, including the vendor's backing display list. */
 export function readDgSceneNodes(stage: any, maximum = 12000): any[] {
   const output: any[] = [], queue: any[] = [stage], queued = new Set<any>([stage]);
@@ -71,7 +72,7 @@ export function describeDgScene(nodes: any[]) {
         ['socket', typeof node.playerInfo?.socketMan?.sendData === 'function'],
         ['visible', dgSceneNodeVisible(node)],
       ].filter(([, exists]) => !exists).map(([name]) => name);
-      return { tableId: String(node.tableId), table: String(node.gameInfo.tableName || ''),
+      return { tableId: String(node.tableId), table: dgEbDisplayName(node.tableId,node.gameInfo.tableName),
         gameState: Number(node.gameInfo.stateId), roadCount: Array.isArray(node.gameInfo.roadArray) ? node.gameInfo.roadArray.length : 0,
         hasGameNo: !!node.gameInfo.gameNo, hasCountdown: node.gameInfo.countDown != null,
         profile:mobile?'mobile-v329-shaped':'desktop-shaped',
