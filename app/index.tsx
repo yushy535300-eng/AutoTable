@@ -25,7 +25,7 @@ export default function AutoBacScreen() {
   useEffect(()=>{
     if(Platform.OS!=="web"||new URLSearchParams(window.location.search).get("nexus")!=="1")return;
     // Keep Nexus entry marker until authorization succeeds.
-    fetch("/api/nexus/sso/session",{method:"POST",credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(15000)}).then(async r=>{const x=await r.json();if(!r.ok||!x.sessionId||!x.platformToken)throw Error(x.error||"天眼授權失效");setNexusSessionId(x.sessionId);setAuth({sessionId:x.sessionId,token:x.platformToken,platform:"TZ"});setNexusPending(false);}).catch(()=>window.location.replace("https://verification-service-200w.onrender.com/nexus/?entry=failed"));
+    fetch("/api/nexus/sso/session",{method:"POST",credentials:"same-origin",cache:"no-store",signal:AbortSignal.timeout(15000)}).then(async r=>{const x=await r.json();if(!r.ok||!x.sessionId||!x.platformToken)throw Error(x.error||"天眼授權失效");setNexusSessionId(x.sessionId);setGameDevice(resolveGameDevice("DG","compatible",detectGameDevice()));setSelected("DG");setAuth({sessionId:x.sessionId,token:x.platformToken,platform:"TZ"});setNexusPending(false);window.history.replaceState(null,"",window.location.pathname);}).catch(()=>window.location.replace("https://verification-service-200w.onrender.com/nexus/?entry=failed"));
   },[]);
 
   const [selected, setSelected] = useState<GamePlatform | null>(null);
