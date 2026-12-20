@@ -6,7 +6,7 @@ import { AUTOBAC_BRAND as brand, openBrandLink } from '@/lib/autobac-brand';
 export type GamePlatform = 'MT' | 'DG';
 export type GameLayout = 'compatible' | 'native' | 'desktop';
 
-export function AutoBacPlatformChoice({ onChoose, onLogout }: { onChoose: (platform: GamePlatform, layout?: GameLayout) => void; onLogout: () => void }) {
+export function AutoBacPlatformChoice({ onChoose, onLogout, onNexusReturn }: { onChoose: (platform: GamePlatform, layout?: GameLayout) => void; onLogout: () => void; onNexusReturn?: () => void }) {
   const { width, height } = useWindowDimensions();
   const mobile = width < 680;
   const short = height < 520;
@@ -27,6 +27,7 @@ export function AutoBacPlatformChoice({ onChoose, onLogout }: { onChoose: (platf
           <Text style={s.subBrand}>{brand.chineseName}</Text>
         </View>
       </View>
+      <View style={s.topActions}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="登出"
@@ -37,6 +38,11 @@ export function AutoBacPlatformChoice({ onChoose, onLogout }: { onChoose: (platf
         <MaterialIcons name="logout" size={17} color="#bac8d1" />
         <Text style={s.logoutText}>登出</Text>
       </Pressable>
+        {onNexusReturn ? <Pressable testID="header-nexus-return" accessibilityRole="button" accessibilityLabel="返回天眼 Nexus" onPress={onNexusReturn} style={[s.logout, mobile && {paddingHorizontal:7,gap:3}]}>
+          <MaterialIcons name="reply" size={17} color="#bac8d1" />
+          <Text style={s.logoutText}>天眼</Text>
+        </Pressable> : null}
+      </View>
     </View>
 
     {!short ? <View style={s.loginState} accessibilityLabel="登入完成">
@@ -136,7 +142,8 @@ const s = StyleSheet.create({
   top: { width: '100%', maxWidth: 1040, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 },
   topMobile: { marginBottom: 18 },
   topShort: { marginBottom: 10 },
-  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
+  topActions: {flexDirection:'row',alignItems:'center',gap:5,flexShrink:0},
   mark: { width: 38, height: 38, borderWidth: 1, borderColor: '#9d7b42', borderRadius: 12, backgroundColor: '#11191f', alignItems: 'center', justifyContent: 'center' },
   markText: { fontSize: 13, fontWeight: '800', color: '#e3c98e', letterSpacing: 0.2 },
   brand: { fontSize: 18, lineHeight: 21, fontWeight: '700', color: '#f0f3f4', letterSpacing: -0.35 },

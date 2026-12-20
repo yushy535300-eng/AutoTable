@@ -15,12 +15,14 @@ type HeaderProps = {
   onDiagnostics?: () => void;
   onRecord?: () => void;
   recording?: boolean;
+  onNexusReturn?: () => void;
 };
 
-export function AutoBacGameHeader({ platform, installed, disabled, onReconnect, onLogout, onSelectPlatform, onDiagnostics, onRecord, recording }: HeaderProps) {
+export function AutoBacGameHeader({ platform, installed, disabled, onReconnect, onLogout, onSelectPlatform, onDiagnostics, onRecord, recording, onNexusReturn }: HeaderProps) {
   const { width } = useWindowDimensions();
   const [helpOpen, setHelpOpen] = useState(false);
   const small = width < 850;
+  const nexusCompactWidth = small && onNexusReturn ? (width < 360 ? 35 : 40) : undefined;
   useEffect(() => {
     if (!helpOpen || typeof window === 'undefined') return;
     const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setHelpOpen(false); };
@@ -44,11 +46,12 @@ export function AutoBacGameHeader({ platform, installed, disabled, onReconnect, 
         </View>
       </View>
       <View testID="autobac-header-actions" style={[s.actions, small && s.actionsMobile]}>
-        <Pressable testID="header-line" accessibilityRole="link" accessibilityLabel="LINE 聯絡" onPress={() => openBrandLink('line')} style={({ pressed }) => [s.button, s.headerButton, small && s.buttonMobile, { paddingVertical: 1 }, pressed && s.pressed]}><Image source={require('../assets/images/line-official.png')} style={{ width: small ? 40 : 32, height: small ? 40 : 32 }} resizeMode="contain" /></Pressable>
-        <HeaderButton testID="header-platform" label="平台" icon="apps" compact={small} disabled={disabled} onPress={onSelectPlatform} />
-        <HeaderButton testID="header-reconnect" label="重連" icon="sync" compact={small} disabled={disabled} onPress={onReconnect} />
-        <HeaderButton testID="header-help" label="說明" icon="help-outline" compact={small} onPress={() => setHelpOpen(true)} />
-        <HeaderButton testID="header-logout" label="登出" icon="logout" compact={small} onPress={onLogout} />
+        <Pressable testID="header-line" accessibilityRole="link" accessibilityLabel="LINE 聯絡" onPress={() => openBrandLink('line')} style={({ pressed }) => [s.button, s.headerButton, small && s.buttonMobile, nexusCompactWidth ? { width: nexusCompactWidth } : false, { paddingVertical: 1 }, pressed && s.pressed]}><Image source={require('../assets/images/line-official.png')} style={{ width: small ? (nexusCompactWidth ? nexusCompactWidth - 8 : 40) : 32, height: small ? (nexusCompactWidth ? nexusCompactWidth - 8 : 40) : 32 }} resizeMode="contain" /></Pressable>
+        <HeaderButton testID="header-platform" label="平台" icon="apps" compact={small} nexusCompactWidth={nexusCompactWidth} disabled={disabled} onPress={onSelectPlatform} />
+        <HeaderButton testID="header-reconnect" label="重連" icon="sync" compact={small} nexusCompactWidth={nexusCompactWidth} disabled={disabled} onPress={onReconnect} />
+        <HeaderButton testID="header-help" label="說明" icon="help-outline" compact={small} nexusCompactWidth={nexusCompactWidth} onPress={() => setHelpOpen(true)} />
+        <HeaderButton testID="header-logout" label="登出" icon="logout" compact={small} nexusCompactWidth={nexusCompactWidth} onPress={onLogout} />
+        {onNexusReturn ? <HeaderButton testID="header-nexus-return" label="天眼" icon="reply" compact={small} nexusCompactWidth={nexusCompactWidth} onPress={onNexusReturn} /> : null}
       </View>
     </View>
     <Modal transparent visible={helpOpen} animationType="fade" onRequestClose={() => setHelpOpen(false)}>
@@ -81,8 +84,8 @@ export function AutoBacGameHeader({ platform, installed, disabled, onReconnect, 
   </>;
 }
 
-function HeaderButton({ label, icon, onPress, compact, disabled, testID }: { label: string; icon: keyof typeof MaterialIcons.glyphMap; onPress: () => void; compact?: boolean; disabled?: boolean; testID: string }) {
-  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={({ pressed }) => [s.button, ['header-platform','header-reconnect','header-help','header-logout'].includes(testID) && s.headerButton, compact && s.buttonMobile, pressed && s.pressed, disabled && s.disabled]}><MaterialIcons name={icon} size={compact ? 16 : 15} color="#e5decb" /><Text numberOfLines={1} style={[s.buttonText, compact && s.buttonTextMobile]}>{label}</Text></Pressable>;
+function HeaderButton({ label, icon, onPress, compact, disabled, testID, nexusCompactWidth }: { label: string; icon: keyof typeof MaterialIcons.glyphMap; onPress: () => void; compact?: boolean; disabled?: boolean; testID: string; nexusCompactWidth?: number }) {
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={testID === "header-nexus-return" ? "返回天眼 Nexus" : label} disabled={disabled} onPress={onPress} style={({ pressed }) => [s.button, ['header-platform','header-reconnect','header-help','header-logout','header-nexus-return'].includes(testID) && s.headerButton, compact && s.buttonMobile, nexusCompactWidth ? { width: nexusCompactWidth } : false, pressed && s.pressed, disabled && s.disabled]}><MaterialIcons name={icon} size={compact ? 16 : 15} color="#e5decb" /><Text numberOfLines={1} style={[s.buttonText, compact && s.buttonTextMobile]}>{label}</Text></Pressable>;
 }
 function HelpSection({ number, title, text }: { number: string; title: string; text: string }) {
   return <View style={s.helpSection}><Text style={s.number}>{number}</Text><View style={{ flex: 1 }}><Text style={s.sectionTitle}>{title}</Text><Text style={s.sectionText}>{text}</Text></View></View>;

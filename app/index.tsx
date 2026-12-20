@@ -195,18 +195,34 @@ export default function AutoBacScreen() {
   }
 
 
+  const hasNexusReturn = Platform.OS === 'web' && !!auth && auth.sessionId === nexusSessionId && !authInvalid;
+  function returnToNexus() {
+    if (!hasNexusReturn) return;
+    stopAndPreserve();
+    if(gameUrl&&selected==='DG'&&dgFrameHasPending(frameRef.current)){
+      setError('仍有待結算／未核對注單，請先核對後再返回天眼。');
+      return;
+    }
+    captureRef.current?.stop();
+    if(window.location.origin==="https://dg.scarabheart.com"&&window.parent!==window){
+      window.parent.postMessage({type:"nexus:return"},"https://nexus.scarabheart.com");
+    }else window.location.assign("https://verification-service-200w.onrender.com/nexus/");
+  }
   useEffect(()=>{
-    if(Platform.OS!=='web'||!auth||auth.sessionId!==nexusSessionId||authInvalid)return;
-    const a=document.createElement('a');a.href='https://verification-service-200w.onrender.com/nexus/';a.style.cssText='position:fixed;top:calc(env(safe-area-inset-top, 0px) + 62px);right:10px;z-index:9999;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#fffaf0;color:#795b30;border:1px solid #d4b77d;border-radius:9px;font:600 12px system-ui;text-decoration:none';
-    const img=document.createElement('img');img.src='https://verification-service-200w.onrender.com/nexus/assets/nexus-n-mark.png';img.alt='';img.style.cssText='width:22px;height:22px;object-fit:contain';a.append(img,document.createTextNode('返回天眼 Nexus'));
-    a.onclick=(e)=>{e.preventDefault();stopAndPreserve();if(gameUrl&&selected==='DG'&&dgFrameHasPending(frameRef.current)){setError('仍有待結算／未核對注單，請先核對後再返回天眼。');return;}captureRef.current?.stop();if(window.location.origin==="https://dg.scarabheart.com"&&window.parent!==window){window.parent.postMessage({type:"nexus:return"},"https://nexus.scarabheart.com");}else window.location.assign(a.href);};
-    document.body.append(a);if(window.location.origin==="https://dg.scarabheart.com"&&window.parent!==window)requestAnimationFrame(()=>requestAnimationFrame(()=>window.parent.postMessage({type:"nexus:ready"},"https://nexus.scarabheart.com")));return ()=>a.remove();
-  },[auth,nexusSessionId,authInvalid,selected,gameUrl]);
+    if(!hasNexusReturn)return;
+    let active=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!active)return;
+      document.documentElement.classList.remove("nexus-enter");
+      if(window.location.origin==="https://dg.scarabheart.com"&&window.parent!==window)window.parent.postMessage({type:"nexus:ready"},"https://nexus.scarabheart.com");
+    }));
+    return ()=>{active=false;};
+  },[hasNexusReturn,selected]);
   if(nexusPending && !auth)return <View style={{flex:1,backgroundColor:"#fffaf0",alignItems:"center",justifyContent:"center"}}>{Platform.OS==="web"?createElement("img",{src:"https://verification-service-200w.onrender.com/nexus/assets/nexus-n-mark.png",alt:"天眼 Nexus",style:{width:88,height:88,objectFit:"contain",marginBottom:20}}):null}<Text style={{color:"#795b30",fontSize:22,fontWeight:"700"}}>天眼 Nexus</Text><Text style={{color:"#9b8050",marginTop:12}}>DG 百家自動下注 · 安全連線中</Text></View>;
   if (!auth) return <AccessScreen notice={notice} onAuthenticated={(sessionId, token, platform) => {
     setAuthInvalid(false); setNotice(''); setError(''); setSelected(null); launchCache.current.clear(); setAuth({ sessionId, token, platform });
   }} />;
-  if (!selected) return <AutoBacPlatformChoice onChoose={(target) => { if (!authInvalid && target === 'DG') {
+  if (!selected) return <AutoBacPlatformChoice onNexusReturn={hasNexusReturn ? returnToNexus : undefined} onChoose={(target) => { if (!authInvalid && target === 'DG') {
     const detected = detectGameDevice();
     const device = resolveGameDevice(target, 'compatible', detected);
     setGameDevice(device); setSelected(target); setDeparture(null);
@@ -259,7 +275,7 @@ export default function AutoBacScreen() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   return <View style={s.page}>
-    <AutoBacGameHeader platform={selected} installed={installed} disabled={authInvalid} onReconnect={() => retry()} onLogout={() => {captureRef.current?.stop();setCaptureRunning(false);signOut();}} onSelectPlatform={() => choosePlatform()} onDiagnostics={exportConnectionDiagnosis} onRecord={selected==='DG'?recordManualFlow:undefined} recording={captureRunning} />
+    <AutoBacGameHeader platform={selected} onNexusReturn={hasNexusReturn ? returnToNexus : undefined} installed={installed} disabled={authInvalid} onReconnect={() => retry()} onLogout={() => {captureRef.current?.stop();setCaptureRunning(false);signOut();}} onSelectPlatform={() => choosePlatform()} onDiagnostics={exportConnectionDiagnosis} onRecord={selected==='DG'?recordManualFlow:undefined} recording={captureRunning} />
     <View style={s.game}>
       {gameUrl && Platform.OS === 'web' ? createElement('iframe', {
         key: selected,
