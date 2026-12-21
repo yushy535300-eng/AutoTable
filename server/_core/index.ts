@@ -63,7 +63,7 @@ async function startServer() {
     if(!r.ok)return res.status(403).json({error:"天眼授權已失效"});const x=await r.json() as {username:string;platform:string;token:string};
     if(x.platform!=="TZ"||!x.username||!x.token)return res.status(403).json({error:"會員驗證失敗"});
     const username=x.username.trim().toLowerCase();const access=await authorizeNexusMember(username,"TZ");if(!access.allowed)return res.status(403).json({error:"會員未授權"});
-    const sessionId=randomUUID();await saveTrackerSession({sessionId,platform:"TZ",username});res.json({sessionId,platform:"TZ",platformToken:x.token});
+    const sessionId=randomUUID();await saveTrackerSession({sessionId,platform:"TZ",username,entrySource:"nexus"});res.json({sessionId,platform:"TZ",platformToken:x.token});
     }catch{return res.status(503).json({error:"天眼連線暫時失敗"});}
   });
 
@@ -232,7 +232,7 @@ async function startServer() {
   registerDgSettingsRoutes(app, requireAdmin);
   registerDgUsageRoutes(app);
   registerAdminAuditReader(app, requireAdmin, { getPool });
-  registerUserPresence(app, server, requireAdmin, {getPool, readRiskTrackerIdentity, appId:"autobac", publicOrigin:process.env.PRESENCE_PUBLIC_ORIGIN || "https://autotable-o6a2.onrender.com"});
+  registerUserPresence(app, server, requireAdmin, {getPool, readRiskTrackerIdentity, appId:"autobac", publicOrigin:process.env.PRESENCE_PUBLIC_ORIGIN || "https://autotable-o6a2.onrender.com", publicOrigins:["https://autotable-o6a2.onrender.com","https://dg.scarabheart.com"]});
   const adminRedirect = (res: any, msg = "") =>
     res.redirect(303, "/admin" + (msg ? "?msg=" + encodeURIComponent(msg) : ""));
   app.get("/admin", async (req, res) => {

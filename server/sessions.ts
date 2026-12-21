@@ -3,7 +3,7 @@ import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 import { ensureWhitelistTables, getPool } from "./whitelist";
 
-export type TrackerSession = { sessionId: string; platform: string; username: string };
+export type TrackerSession = { sessionId: string; platform: string; username: string; entrySource?: 'nexus'|'direct'|'unknown' };
 
 const memory = new Map<string, TrackerSession>();
 const filePath = path.resolve(process.cwd(), ".data", "tracker-sessions.json");
@@ -95,8 +95,8 @@ export async function saveTrackerSession(session: TrackerSession) {
     session.username,
   ]);
   await db.query(
-    `INSERT INTO tracker_sessions (session_id, platform, username, updated_at) VALUES ($1,$2,$3,NOW())`,
-    [session.sessionId, session.platform, session.username],
+    `INSERT INTO tracker_sessions (session_id, platform, username, updated_at,entry_source) VALUES ($1,$2,$3,NOW(),$4)`,
+    [session.sessionId, session.platform, session.username, session.entrySource||'direct'],
   );
 }
 

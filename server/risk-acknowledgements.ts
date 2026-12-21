@@ -81,10 +81,10 @@ export async function listRiskAcknowledgements(db: Database, whitelistId: number
 }
 
 /** Existing session/whitelist tables are read only: no legacy initializer here. */
-export async function readRiskTrackerIdentity(db: Database, sessionId: string): Promise<{ platform: string; username: string } | null> {
-  const row = (await db.query(`SELECT s.platform, s.username FROM tracker_sessions s
+export async function readRiskTrackerIdentity(db: Database, sessionId: string): Promise<{ platform: string; username: string; entrySource?: string } | null> {
+  const row = (await db.query(`SELECT s.platform, s.username, s.entry_source FROM tracker_sessions s
     JOIN tz_whitelist w ON UPPER(w.platform)=UPPER(s.platform) AND LOWER(w.username)=LOWER(s.username)
     WHERE s.session_id=$1 AND w.enabled=TRUE AND (w.expires_at IS NULL OR w.expires_at>NOW()) LIMIT 1`, [sessionId])).rows[0];
   if(row&&!await checkProgram(db,row.username,row.platform,"autobac"))return null;
-  return row ? { platform: String(row.platform), username: String(row.username) } : null;
+  return row ? { platform: String(row.platform), username: String(row.username), ...(row.entry_source==='nexus'||row.entry_source==='direct'?{entrySource:row.entry_source}:{}) } : null;
 }
